@@ -1,0 +1,36 @@
+name: test-render
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  first-picture:
+      runs-on: windows-latest
+      timeout-minutes: 120
+      defaults:
+        run:
+          shell: powershell
+          working-directory: 3d-what-if-shorts/scripts
+      steps:
+        - uses: actions/checkout@v4
+          with:
+            repository: arabymahmuod10-ux/blood-tool-private
+            token: ${{ secrets.TOOL_TOKEN }}
+            persist-credentials: false
+        - name: Check system tools
+          run: |
+            powershell -NoProfile -ExecutionPolicy Bypass -File .\doctor.ps1 -ToolsOnly
+            exit 0
+        - name: Install private tools
+          run: powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Step B -Yes
+        - name: Doctor
+          run: powershell -NoProfile -ExecutionPolicy Bypass -File .\doctor.ps1
+        - name: First picture
+          run: powershell -NoProfile -ExecutionPolicy Bypass -File .\first-picture.ps1
+        - name: Upload pictures
+          if: always()
+          uses: actions/upload-artifact@v4
+          with:
+            name: first-picture
+            path: |
+              ~/.3d-what-if-shorts/*.png
